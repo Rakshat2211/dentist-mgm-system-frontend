@@ -5,9 +5,11 @@ export const downloadBackup = async () => {
         responseType: "blob",
     });
 
-    const contentType =
-        response.headers["content-type"] ||
-        "application/json";
+    const rawContentType =
+        response.headers["content-type"];
+    const contentType = Array.isArray(rawContentType)
+        ? rawContentType[0] || "application/json"
+        : String(rawContentType ?? "application/json");
 
     const blob = new Blob([response.data], {
         type: contentType,
@@ -19,8 +21,11 @@ export const downloadBackup = async () => {
 
     link.href = url;
 
-    const disposition =
+    const rawDisposition =
         response.headers["content-disposition"];
+    const disposition = Array.isArray(rawDisposition)
+        ? rawDisposition[0]
+        : rawDisposition;
 
     let filename = `clinic-backup-${new Date()
         .toISOString()
@@ -28,7 +33,9 @@ export const downloadBackup = async () => {
 
     if (disposition) {
         const match =
-            disposition.match(/filename="?(.+?)"?$/);
+            String(disposition).match(
+                /filename="?(.+?)"?$/
+            );
 
         if (match) {
             filename = match[1];

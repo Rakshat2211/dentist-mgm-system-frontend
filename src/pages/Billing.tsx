@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { ReceiptIndianRupee, Search } from "lucide-react";
 
+import { getPaymentStatus } from "@/features/billing/billingUtils";
 import { useBills } from "@/hooks/useBills";
 import { usePatients } from "@/hooks/usePatients";
 
@@ -42,6 +43,11 @@ export default function Billing() {
                 (patient) =>
                     patient._id === bill.patientId
             );
+            const status =
+                getPaymentStatus(
+                    bill.amount,
+                    bill.paid
+                );
 
             return [
                 patient?.name,
@@ -49,7 +55,7 @@ export default function Billing() {
                 bill.date,
                 String(bill.amount),
                 String(bill.paid),
-                bill.status,
+                status,
             ]
                 .join(" ")
                 .toLowerCase()
