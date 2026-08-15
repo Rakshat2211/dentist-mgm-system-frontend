@@ -41,19 +41,26 @@ export default function Appointments() {
 
             return appointments.filter(
                 (appointment) => {
-                    const patient =
-                        patients.find(
-                            (patient) =>
-                                patient._id ===
-                                appointment.patientId
-                        );
+                    const patientName =
+                        typeof appointment.patientId === "string"
+                            ? patients.find(
+                                  (patient) =>
+                                      patient._id ===
+                                      appointment.patientId
+                              )?.name ?? ""
+                            : appointment.patientId?.name ?? "";
+
+                    const doctorName =
+                        typeof appointment.doctorId === "string"
+                            ? appointment.doctorId
+                            : appointment.doctorId?.name ?? "";
 
                     return [
-                        patient?.name,
+                        patientName,
                         appointment.purpose,
                         appointment.date,
                         appointment.time,
-                        appointment.doctorId,
+                        doctorName,
                         appointment.status,
                     ]
                         .join(" ")

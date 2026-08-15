@@ -6,6 +6,14 @@ import TextField from "@/components/auth/TextField";
 import { register } from "@/api/auth.api";
 
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import { useNavigate } from "react-router-dom";
 
 export default function SignUp() {
@@ -16,6 +24,7 @@ export default function SignUp() {
         email: "",
         password: "",
         confirmPassword: "",
+        role: "Receptionist" as "Doctor" | "Receptionist",
     });
 
     const handleChange = (
@@ -46,6 +55,7 @@ export default function SignUp() {
                 name: form.name,
                 email: form.email,
                 password: form.password,
+                role: form.role,
             });
 
             localStorage.setItem(
@@ -103,6 +113,33 @@ export default function SignUp() {
                     autoComplete="email"
                     required
                 />
+
+                <div className="space-y-2">
+                    <Label htmlFor="role">Role</Label>
+
+                    <Select
+                        value={form.role}
+                        onValueChange={(value) =>
+                            handleChange(
+                                "role",
+                                value as "Doctor" | "Receptionist"
+                            )
+                        }
+                    >
+                        <SelectTrigger id="role">
+                            <SelectValue placeholder="Select role" />
+                        </SelectTrigger>
+
+                        <SelectContent>
+                            <SelectItem value="Doctor">
+                                Doctor
+                            </SelectItem>
+                            <SelectItem value="Receptionist">
+                                Receptionist
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
 
                 <PasswordInput
                     id="password"

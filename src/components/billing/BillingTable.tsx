@@ -52,12 +52,18 @@ export default function BillingTable({
 }: BillingTableProps) {
     const { deleteBill } = useBill();
 
-    const getPatientName = (patientId: string) => {
-        return (
-            patients.find(
-                (patient) => patient._id === patientId
-            )?.name ?? "Unknown"
-        );
+    const getPatientName = (
+        patient: Bill["patientId"]
+    ) => {
+        if (typeof patient === "string") {
+            return (
+                patients.find(
+                    (item) => item._id === patient
+                )?.name ?? "Unknown"
+            );
+        }
+
+        return patient?.name ?? "Unknown";
     };
 
     const getStatusVariant = (

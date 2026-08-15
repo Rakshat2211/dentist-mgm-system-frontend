@@ -4,6 +4,7 @@ import {
     useCreateAppointment,
     useUpdateAppointment,
 } from "@/hooks/useAppointments";
+import { useDoctors } from "@/hooks/useDoctors";
 
 import type {
     Appointment,
@@ -64,14 +65,26 @@ export default function AppointmentDialog({
     const updateAppointmentMutation =
         useUpdateAppointment();
 
+    const {
+        data: doctors = [],
+        isLoading: doctorsLoading,
+        isError: doctorsError,
+    } = useDoctors();
+
     const [form, setForm] =
         useState<AppointmentForm>(initialForm);
 
     useEffect(() => {
         if (appointment) {
             setForm({
-                patientId: appointment.patientId,
-                doctorId: appointment.doctorId,
+                patientId:
+                    typeof appointment.patientId === "string"
+                        ? appointment.patientId
+                        : appointment.patientId._id,
+                doctorId:
+                    typeof appointment.doctorId === "string"
+                        ? appointment.doctorId
+                        : appointment.doctorId._id,
                 date: appointment.date,
                 time: appointment.time,
                 purpose: appointment.purpose,
@@ -99,6 +112,21 @@ export default function AppointmentDialog({
         createAppointmentMutation.isPending ||
         updateAppointmentMutation.isPending;
 
+    const selectedPatientName =
+        patients.find(
+            (patient) => patient._id === form.patientId
+        )?.name ?? "Select Patient";
+
+    const selectedDoctorName =
+        doctors.find(
+            (doctor) => doctor._id === form.doctorId
+        )?.name ??
+        (doctorsLoading
+            ? "Loading doctors..."
+            : doctorsError
+                ? "Unable to load doctors"
+                : "Select Doctor");
+
     const handleSubmit = async () => {
         if (
             !form.patientId ||
@@ -115,8 +143,8 @@ export default function AppointmentDialog({
             doctorId: form.doctorId,
             date: form.date,
             time: form.time,
-            purpose: form.purpose.trim(),
-            status: form.status,
+            purpose: form.purpose.trim() || "General consultation",
+            status: form.status || "Scheduled",
             notes: form.notes.trim(),
         };
 
@@ -169,7 +197,9 @@ export default function AppointmentDialog({
                             }
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Patient" />
+                                <span className="truncate">
+                                    {selectedPatientName}
+                                </span>
                             </SelectTrigger>
 
                             <SelectContent>
@@ -195,21 +225,45 @@ export default function AppointmentDialog({
 
                     <div className="grid gap-2">
                         <Label>
-                            Doctor ID *
+                            Doctor *
                         </Label>
 
-                        <Input
-                            value={
-                                form.doctorId
+                        <Select
+                            value={form.doctorId || undefined}
+                            onValueChange={(value) =>
+                                handleChange("doctorId", value ?? "")
                             }
-                            placeholder="Doctor ID"
-                            onChange={(e) =>
-                                handleChange(
-                                    "doctorId",
-                                    e.target.value
-                                )
-                            }
-                        />
+                            disabled={doctorsLoading || doctorsError}
+                        >
+                            <SelectTrigger>
+                                <span className="truncate">
+                                    {selectedDoctorName}
+                                </span>
+                            </SelectTrigger>
+
+                            <SelectContent>
+                                {doctorsLoading && (
+                                    <SelectItem value="loading" disabled>
+                                        Loading doctors...
+                                    </SelectItem>
+                                )}
+
+                                {!doctorsLoading && !doctorsError && doctors.length === 0 && (
+                                    <SelectItem value="empty" disabled>
+                                        No doctors available. Create a doctor account first.
+                                    </SelectItem>
+                                )}
+
+                                {!doctorsLoading && !doctorsError && doctors.map((doctor) => (
+                                    <SelectItem
+                                        key={doctor._id}
+                                        value={doctor._id}
+                                    >
+                                        {doctor.name}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

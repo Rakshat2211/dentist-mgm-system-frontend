@@ -9,6 +9,7 @@ export interface RegisterPayload {
     name: string;
     email: string;
     password: string;
+    role?: "Doctor" | "Receptionist";
 }
 
 export interface User {

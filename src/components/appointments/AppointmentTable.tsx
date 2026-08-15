@@ -52,12 +52,28 @@ export default function AppointmentTable({
         useDeleteAppointment();
 
     const getPatientName = (
-        patientId: string
-    ) =>
-        patients.find(
-            (patient) =>
-                patient._id === patientId
-        )?.name ?? "Unknown";
+        patient: Appointment["patientId"]
+    ) => {
+        if (typeof patient === "string") {
+            return (
+                patients.find(
+                    (item) => item._id === patient
+                )?.name ?? "Unknown"
+            );
+        }
+
+        return patient?.name ?? "Unknown";
+    };
+
+    const getDoctorName = (
+        doctor: Appointment["doctorId"]
+    ) => {
+        if (typeof doctor === "string") {
+            return doctor;
+        }
+
+        return doctor?.name ?? "Unknown";
+    };
 
     const getStatusVariant = (
         status: Appointment["status"]
@@ -150,9 +166,9 @@ export default function AppointmentTable({
                                 </TableCell>
 
                                 <TableCell>
-                                    {
+                                    {getDoctorName(
                                         appointment.doctorId
-                                    }
+                                    )}
                                 </TableCell>
 
                                 <TableCell>

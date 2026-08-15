@@ -3,9 +3,15 @@ export type PaymentStatus =
     | "Partial"
     | "Paid";
 
+export interface PopulatedPatient {
+    _id: string;
+    name: string;
+    phone?: string;
+}
+
 export interface Bill {
     _id: string;
-    patientId: string;
+    patientId: string | PopulatedPatient;
     treatment: string;
     amount: number;
     paid: number;
@@ -17,7 +23,9 @@ export interface Bill {
 export type BillPayload = Omit<
     Bill,
     "_id" | "createdAt"
->;
+> & {
+    patientId: string;
+};
 
 export interface BillForm {
     patientId: string;

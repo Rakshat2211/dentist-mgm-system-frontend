@@ -5,7 +5,13 @@ export const downloadBackup = async () => {
         responseType: "blob",
     });
 
-    const blob = new Blob([response.data]);
+    const contentType =
+        response.headers["content-type"] ||
+        "application/json";
+
+    const blob = new Blob([response.data], {
+        type: contentType,
+    });
 
     const url = window.URL.createObjectURL(blob);
 
@@ -13,13 +19,12 @@ export const downloadBackup = async () => {
 
     link.href = url;
 
-    // Try to preserve backend filename
     const disposition =
         response.headers["content-disposition"];
 
-    let filename = `backup-${new Date()
+    let filename = `clinic-backup-${new Date()
         .toISOString()
-        .slice(0, 10)}.zip`;
+        .slice(0, 10)}.json`;
 
     if (disposition) {
         const match =
@@ -33,10 +38,15 @@ export const downloadBackup = async () => {
     link.setAttribute("download", filename);
 
     document.body.appendChild(link);
-
     link.click();
-
     link.remove();
 
     window.URL.revokeObjectURL(url);
+};
+
+export const importBackup = async (file: File) => {
+    const text = await file.text();
+    const parsed = JSON.parse(text);
+
+    return api.post("/backup/import", parsed);
 };

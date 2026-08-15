@@ -70,7 +70,10 @@ export default function BillingDialog({
     useEffect(() => {
         if (bill) {
             setForm({
-                patientId: bill.patientId,
+                patientId:
+                    typeof bill.patientId === "string"
+                        ? bill.patientId
+                        : bill.patientId._id,
                 treatment: bill.treatment,
                 amount: String(bill.amount),
                 paid: String(bill.paid),
@@ -105,6 +108,11 @@ export default function BillingDialog({
             amount,
             paid
         );
+
+    const selectedPatientName =
+        patients.find(
+            (patient) => patient._id === form.patientId
+        )?.name ?? "Select Patient";
 
     const handleSubmit = async () => {
         if (
@@ -149,8 +157,8 @@ export default function BillingDialog({
             open={open}
             onOpenChange={onOpenChange}
         >
-            <DialogContent className="max-w-2xl">
-                <DialogHeader>
+            <DialogContent className="max-w-xl w-[92vw] overflow-hidden">
+                <DialogHeader className="pr-6">
                     <DialogTitle>
                         {bill
                             ? "Edit Bill"
@@ -163,7 +171,7 @@ export default function BillingDialog({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="grid gap-5 py-4">
+                <div className="grid gap-5 py-4 overflow-y-auto pr-1 max-h-[75vh]">
                     <div className="grid gap-2">
                         <Label>
                             Patient *
@@ -185,7 +193,9 @@ export default function BillingDialog({
                             }
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Patient" />
+                                <span className="truncate">
+                                    {selectedPatientName}
+                                </span>
                             </SelectTrigger>
 
                             <SelectContent>
@@ -283,10 +293,9 @@ export default function BillingDialog({
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                        <Label>
-                            Payment
-                            Status
+                    <div className="flex flex-wrap items-center gap-3">
+                        <Label className="whitespace-nowrap">
+                            Payment Status
                         </Label>
 
                         <Badge
